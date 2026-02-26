@@ -13,37 +13,35 @@ import { motion, AnimatePresence } from "framer-motion";
 import { keyframes } from "@emotion/react";
 import { useThemeMode } from "../ThemeRegistry";
 
-// انیمیشن شعله فره ایزدی
+// ===== انیمیشن شعله =====
 const flameFlicker = keyframes`
-  0%, 100% { 
-    opacity: 0.9;
-    filter: blur(0.5px);
-  }
-  50% { 
-    opacity: 1;
-    filter: blur(1px) brightness(1.2);
-  }
+  0%, 100% { opacity: 0.9; filter: blur(0.5px); }
+  50% { opacity: 1; filter: blur(1px) brightness(1.2); }
 `;
 
-// یک ویدیوی بک‌آپ در صورت مشکل با ویدیوی آپارات
+// ===== مسیر ویدیو =====
 const FALLBACK_VIDEO_URL = "/landing.mp4";
-
-// ویدیوهای مختلف برای تم دارک و لایت
-const DARK_THEME_VIDEO = "/landing.mp4"; // ویدیوی اصلی برای تم دارک
+const DARK_THEME_VIDEO = "/landing.mp4";
 const LIGHT_THEME_VIDEO = "/landing.mp4";
 
 const HeroSection: React.FC = () => {
   const theme = useTheme();
-  const { mode } = useThemeMode(); // دریافت وضعیت تم از context
+  const { mode } = useThemeMode();
+
+  // ===== Refs =====
   const videoRef = useRef<HTMLVideoElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  // ===== State =====
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(30);
   const [currentComponent, setCurrentComponent] = useState(0);
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [videoSource, setVideoSource] = useState<string>("");
+  const [hasReachedEnd, setHasReachedEnd] = useState(false);
+  const [isHeroVisible, setIsHeroVisible] = useState(false); // مقدار اولیه false
 
-  // رنگ‌های داینامیک بر اساس تم
+  // ===== رنگ‌های داینامیک =====
   const getThemeColors = () => {
     if (mode === "dark") {
       return {
@@ -83,9 +81,9 @@ const HeroSection: React.FC = () => {
       };
     }
   };
-
   const colors = getThemeColors();
 
+  // ===== آرایه کامپوننت‌ها (محتوای مرحله‌ای) =====
   const components = [
     {
       id: 1,
@@ -96,6 +94,7 @@ const HeroSection: React.FC = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -50, scale: 0.8 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
+          style={{ marginTop: "auto", paddingTop: "10rem" }}
         >
           <Typography
             variant="h1"
@@ -211,7 +210,6 @@ const HeroSection: React.FC = () => {
             >
               آغاز سفر
             </Button>
-
             <Button
               component={motion.button}
               whileHover={{
@@ -243,132 +241,124 @@ const HeroSection: React.FC = () => {
         </motion.div>
       ),
     },
-    {
-      id: 5,
-      content: (
-        <motion.div
-          key="flame"
-          initial={{ opacity: 0, scale: 0 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0 }}
-          transition={{
-            type: "spring",
-            stiffness: 100,
-            damping: 15,
-            mass: 0.8,
-          }}
-        >
-          {mode === "dark" && (
-            <Box
-              sx={{
-                position: "absolute",
-                top: "50%",
-                left: "50%",
-                transform: "translate(-50%, -50%)",
-                width: "300px",
-                height: "500px",
-                zIndex: 2,
-                filter: "blur(1px)",
-              }}
-            >
-              <Box
-                component={motion.div}
-                animate={{
-                  scale: [1, 1.05, 1],
-                  rotate: [-2, 2, -2],
-                }}
-                transition={{
-                  duration: 3,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                sx={{
-                  position: "absolute",
-                  top: 0,
-                  left: "50%",
-                  transform: "translateX(-50%)",
-                  width: "120px",
-                  height: "200px",
-                  background: `linear-gradient(to top, 
-                    transparent 0%, 
-                    ${theme.palette.golden.light} 30%, 
-                    ${theme.palette.golden.main} 70%, 
-                    ${theme.palette.secondary.main} 100%)`,
-                  borderRadius: "50% 50% 20% 20%",
-                  animation: `${flameFlicker} 2s ease-in-out infinite`,
-                  boxShadow: `
-                    0 0 60px ${theme.palette.golden.main},
-                    0 0 100px ${theme.palette.secondary.main}44,
-                    0 0 140px ${theme.palette.primary.main}22
-                  `,
-                }}
-              />
-            </Box>
-          )}
-          {mode === "light" && (
-            <Box
-              sx={{
-                position: "absolute",
-                top: "50%",
-                left: "50%",
-                transform: "translate(-50%, -50%)",
-                width: "300px",
-                height: "300px",
-                zIndex: 2,
-              }}
-            >
-              <Box
-                component={motion.div}
-                animate={{
-                  rotate: 360,
-                }}
-                transition={{
-                  duration: 20,
-                  repeat: Infinity,
-                  ease: "linear",
-                }}
-                sx={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  width: "100%",
-                  height: "100%",
-                  background: `conic-gradient(
-                    from 0deg,
-                    ${theme.palette.primary.light} 0deg,
-                    ${theme.palette.secondary.light} 90deg,
-                    ${theme.palette.primary.main} 180deg,
-                    ${theme.palette.secondary.main} 270deg,
-                    ${theme.palette.primary.light} 360deg
-                  )`,
-                  borderRadius: "50%",
-                  filter: "blur(20px)",
-                  opacity: 0.3,
-                }}
-              />
-            </Box>
-          )}
-        </motion.div>
-      ),
-    },
+    // {
+    //   id: 5,
+    //   content: (
+    //     <motion.div
+    //       key="flame"
+    //       initial={{ opacity: 0, scale: 0 }}
+    //       animate={{ opacity: 1, scale: 1 }}
+    //       exit={{ opacity: 0, scale: 0 }}
+    //       transition={{
+    //         type: "spring",
+    //         stiffness: 100,
+    //         damping: 15,
+    //         mass: 0.8,
+    //       }}
+    //     >
+    //       {mode === "dark" ? (
+    //         <Box
+    //           sx={{
+    //             position: "absolute",
+    //             top: "50%",
+    //             left: "50%",
+    //             transform: "translate(-50%, -50%)",
+    //             width: "300px",
+    //             height: "500px",
+    //             zIndex: 2,
+    //             filter: "blur(1px)",
+    //           }}
+    //         >
+    //           <Box
+    //             component={motion.div}
+    //             animate={{
+    //               scale: [1, 1.05, 1],
+    //               rotate: [-2, 2, -2],
+    //             }}
+    //             transition={{
+    //               duration: 3,
+    //               repeat: Infinity,
+    //               ease: "easeInOut",
+    //             }}
+    //             sx={{
+    //               position: "absolute",
+    //               top: 0,
+    //               left: "50%",
+    //               transform: "translateX(-50%)",
+    //               width: "120px",
+    //               height: "200px",
+    //               background: `linear-gradient(to top,
+    //                 transparent 0%,
+    //                 ${theme.palette.golden.light} 30%,
+    //                 ${theme.palette.golden.main} 70%,
+    //                 ${theme.palette.secondary.main} 100%)`,
+    //               borderRadius: "50% 50% 20% 20%",
+    //               animation: `${flameFlicker} 2s ease-in-out infinite`,
+    //               boxShadow: `
+    //                 0 0 60px ${theme.palette.golden.main},
+    //                 0 0 100px ${theme.palette.secondary.main}44,
+    //                 0 0 140px ${theme.palette.primary.main}22
+    //               `,
+    //             }}
+    //           />
+    //         </Box>
+    //       ) : (
+    //         <Box
+    //           sx={{
+    //             position: "absolute",
+    //             top: "50%",
+    //             left: "50%",
+    //             transform: "translate(-50%, -50%)",
+    //             width: "300px",
+    //             height: "300px",
+    //             zIndex: 2,
+    //           }}
+    //         >
+    //           <Box
+    //             component={motion.div}
+    //             animate={{
+    //               rotate: 360,
+    //             }}
+    //             transition={{
+    //               duration: 20,
+    //               repeat: Infinity,
+    //               ease: "linear",
+    //             }}
+    //             sx={{
+    //               position: "absolute",
+    //               top: 0,
+    //               left: 0,
+    //               width: "100%",
+    //               height: "100%",
+    //               background: `conic-gradient(
+    //                 from 0deg,
+    //                 ${theme.palette.primary.light} 0deg,
+    //                 ${theme.palette.secondary.light} 90deg,
+    //                 ${theme.palette.primary.main} 180deg,
+    //                 ${theme.palette.secondary.main} 270deg,
+    //                 ${theme.palette.primary.light} 360deg
+    //               )`,
+    //               borderRadius: "50%",
+    //               filter: "blur(20px)",
+    //               opacity: 0.3,
+    //             }}
+    //           />
+    //         </Box>
+    //       )}
+    //     </motion.div>
+    //   ),
+    // },
   ];
 
-  // تنظیم ویدیو بر اساس تم
+  // ===== تنظیم منبع ویدیو =====
   useEffect(() => {
     const videoSrc = mode === "dark" ? DARK_THEME_VIDEO : LIGHT_THEME_VIDEO;
-
     const testVideo = new Image();
     testVideo.src = videoSrc;
-    testVideo.onload = () => {
-      setVideoSource(videoSrc);
-    };
+    testVideo.onload = () => setVideoSource(videoSrc);
+    testVideo.onerror = () => setVideoSource(FALLBACK_VIDEO_URL);
+  }, [mode]);
 
-    testVideo.onerror = () => {
-      setVideoSource(FALLBACK_VIDEO_URL);
-    };
-  }, [mode]); // تغییر ویدیو با تغییر تم
-
-  // تنظیم مدت زمان ویدیو
   const handleLoadedMetadata = () => {
     if (videoRef.current) {
       const videoDuration = videoRef.current.duration;
@@ -379,16 +369,57 @@ const HeroSection: React.FC = () => {
     }
   };
 
-  // کنترل اسکرول
-  const handleScroll = useCallback(
-    (e: WheelEvent) => {
-      e.preventDefault();
+  const handleVideoError = () => {
+    console.log("استفاده از ویدیوی جایگزین");
+    setVideoSource(FALLBACK_VIDEO_URL);
+  };
 
+  // ===== تشخیص اولیه visibility (برای رفع مشکل رفرش) =====
+  useEffect(() => {
+    if (!sectionRef.current) return;
+    const rect = sectionRef.current.getBoundingClientRect();
+    const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+    setIsHeroVisible(isVisible);
+  }, []);
+
+  // ===== تشخیص visibility با IntersectionObserver =====
+  useEffect(() => {
+    if (!sectionRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsHeroVisible(entry.isIntersecting);
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // ===== به‌روزرسانی وضعیت «پایان انیمیشن» =====
+  useEffect(() => {
+    setHasReachedEnd(currentComponent === components.length - 1);
+  }, [currentComponent, components.length]);
+
+  // ===== کنترل قفل اسکرول با preventDefault روی ایونت‌ها (بدون تغییر overflow بدنه) =====
+  useEffect(() => {
+    const container = sectionRef.current;
+    if (!container) return;
+
+    // اگر hero دیده نمی‌شود یا انیمیشن تمام شده → گوش‌دهنده را فعال نکن
+    if (!isHeroVisible || hasReachedEnd) {
+      return;
+    }
+
+    const preventDefaultHandler = (e: Event) => {
+      e.preventDefault();
+    };
+
+    const wheelHandler = (e: WheelEvent) => {
+      e.preventDefault();
       setCurrentTime((prevTime) => {
         const delta = e.deltaY > 0 ? 1 : -1;
         const newTime = Math.max(0, Math.min(duration, prevTime + delta));
 
-        // تغییر کامپوننت بر اساس زمان
         const componentIndex = Math.floor(
           (newTime / duration) * components.length
         );
@@ -403,54 +434,59 @@ const HeroSection: React.FC = () => {
 
         return newTime;
       });
-    },
-    [duration, components.length, currentComponent]
-  );
+    };
 
-  // فعال‌سازی اسکرول
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    document.body.style.overflow = "hidden";
-
-    const options: AddEventListenerOptions = { passive: false };
-    container.addEventListener("wheel", handleScroll, options);
+    // ممانعت از اسکرول با ماوس و تاچ
+    container.addEventListener("wheel", wheelHandler, { passive: false });
+    container.addEventListener("touchmove", preventDefaultHandler, {
+      passive: false,
+    });
 
     return () => {
-      container.removeEventListener("wheel", handleScroll, options);
-      document.body.style.overflow = "auto";
+      container.removeEventListener("wheel", wheelHandler);
+      container.removeEventListener("touchmove", preventDefaultHandler);
     };
-  }, [handleScroll]);
+  }, [
+    isHeroVisible,
+    hasReachedEnd,
+    duration,
+    components.length,
+    currentComponent,
+  ]);
 
-  // تنظیم ویدیو به زمان فعلی
+  // ===== همگام‌سازی زمان ویدیو با currentTime =====
   useEffect(() => {
-    if (videoRef.current && isVideoReady) {
+    if (videoRef.current && isVideoReady && !hasReachedEnd) {
       videoRef.current.currentTime = currentTime;
     }
-  }, [currentTime, isVideoReady]);
+  }, [currentTime, isVideoReady, hasReachedEnd]);
 
-  // هندل خطا در ویدیو
-  const handleVideoError = () => {
-    console.log("استفاده از ویدیوی جایگزین");
-    setVideoSource(FALLBACK_VIDEO_URL);
-  };
+  // ===== ریست انیمیشن =====
+  const handleReset = useCallback(() => {
+    setCurrentTime(0);
+    setCurrentComponent(0);
+    setHasReachedEnd(false);
+    if (videoRef.current) {
+      videoRef.current.currentTime = 0;
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
   return (
     <Box
-      ref={containerRef}
+      ref={sectionRef}
       sx={{
         position: "relative",
-        minHeight: "100vh",
-        overflow: "hidden",
+        height: "100vh",
+        width: "100%",
+        overflow: "hidden", // فقط برای مخفی کردن محتوای خارج از کادر
         background: mode === "dark" ? "black" : "white",
       }}
     >
-      {/* ویدیو پس‌زمینه */}
+      {/* ویدیوی پس‌زمینه */}
       {videoSource && (
         <video
           ref={videoRef}
-          className="w-full h-full object-cover"
           src={videoSource}
           preload="metadata"
           onLoadedMetadata={handleLoadedMetadata}
@@ -470,7 +506,7 @@ const HeroSection: React.FC = () => {
         />
       )}
 
-      {/* لایه overlay برای خوانایی بهتر متن */}
+      {/* لایه تیره */}
       <Box
         sx={{
           position: "absolute",
@@ -483,36 +519,13 @@ const HeroSection: React.FC = () => {
         }}
       />
 
-      {/* ستاره‌های درخشان یا نقطه‌ها */}
-      <Box
-        component={motion.div}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 2 }}
-        sx={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundImage: `
-            radial-gradient(2px 2px at 20% 30%, ${colors.stars[0]} 50%, transparent),
-            radial-gradient(2px 2px at 40% 70%, ${colors.stars[1]} 50%, transparent),
-            radial-gradient(1px 1px at 60% 20%, ${colors.stars[2]} 50%, transparent),
-            radial-gradient(1px 1px at 80% 50%, ${colors.stars[3]} 50%, transparent),
-            radial-gradient(2px 2px at 30% 90%, ${colors.stars[4]} 50%, transparent)
-          `,
-          zIndex: 2,
-        }}
-      />
-
-      {/* محتوای اصلی */}
+      {/* محتوای اصلی (کامپوننت‌های مرحله‌ای) */}
       <Container
         maxWidth="lg"
         sx={{
           position: "relative",
           zIndex: 3,
-          minHeight: "100vh",
+          height: "100%",
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
@@ -522,7 +535,6 @@ const HeroSection: React.FC = () => {
       >
         <AnimatePresence mode="wait">
           <Stack spacing={6} alignItems="center" sx={{ width: "100%" }}>
-            {/* نمایش کامپوننت‌ها بر اساس currentComponent */}
             {components.slice(0, currentComponent + 1).map((component) => (
               <React.Fragment key={component.id}>
                 {component.content}
@@ -531,231 +543,151 @@ const HeroSection: React.FC = () => {
           </Stack>
         </AnimatePresence>
 
-        {/* راهنمای اسکرول */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1, duration: 0.8 }}
-          style={{ marginTop: "auto", paddingBottom: "2rem" }}
-        >
-          <Box
-            sx={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 2,
-              color:
-                mode === "dark"
-                  ? theme.palette.golden.light
-                  : theme.palette.primary.light,
-              backgroundColor:
-                mode === "dark" ? "rgba(0,0,0,0.5)" : "rgba(255,255,255,0.5)",
-              padding: "0.5rem 1.5rem",
-              borderRadius: "2rem",
-              backdropFilter: "blur(10px)",
-              border: `1px solid ${colors.primary}66`,
-            }}
-          >
+        {/* راهنمای اسکرول (تا قبل از آخرین مرحله) */}
+        {isHeroVisible &&
+          !hasReachedEnd &&
+          currentComponent < components.length - 1 && (
             <motion.div
-              animate={{ y: [0, 5, 0] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1, duration: 0.8 }}
+              style={{ marginTop: "auto", paddingBottom: "10rem" }}
             >
-              <svg
-                width="24"
-                height="24"
-                fill="currentColor"
-                viewBox="0 0 24 24"
+              <Box
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 2,
+                  color:
+                    mode === "dark"
+                      ? theme.palette.golden.light
+                      : theme.palette.primary.light,
+                  backgroundColor:
+                    mode === "dark"
+                      ? "rgba(0,0,0,0.5)"
+                      : "rgba(255,255,255,0.5)",
+                  padding: "0.5rem 1.5rem",
+                  borderRadius: "2rem",
+                  backdropFilter: "blur(10px)",
+                  border: `1px solid ${colors.primary}66`,
+                }}
               >
-                <path d="M7 10l5 5 5-5z" />
-              </svg>
+                <motion.div
+                  animate={{ y: [0, 5, 0] }}
+                  transition={{ duration: 1.5, repeat: Infinity }}
+                >
+                  <svg
+                    width="24"
+                    height="24"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M7 10l5 5 5-5z" />
+                  </svg>
+                </motion.div>
+                <Typography
+                  variant="body2"
+                  sx={{ letterSpacing: "0.1em", color: colors.textPrimary }}
+                >
+                  اسکرول کنید
+                </Typography>
+                <motion.div
+                  animate={{ y: [0, 5, 0] }}
+                  transition={{ duration: 1.5, repeat: Infinity, delay: 0.3 }}
+                >
+                  <svg
+                    width="24"
+                    height="24"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M7 14l5-5 5 5z" />
+                  </svg>
+                </motion.div>
+              </Box>
             </motion.div>
-            <Typography
-              variant="body2"
+          )}
+
+        {/* پیام پایان انیمیشن */}
+        {isHeroVisible && hasReachedEnd && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            style={{ marginTop: "auto", paddingBottom: "10rem" }}
+          >
+            <Box
               sx={{
-                letterSpacing: "0.1em",
-                color: colors.textPrimary,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 2,
+                color: colors.primary,
+                backgroundColor:
+                  mode === "dark" ? "rgba(0,0,0,0.7)" : "rgba(255,255,255,0.7)",
+                padding: "1rem 2rem",
+                borderRadius: "2rem",
+                backdropFilter: "blur(10px)",
+                border: `2px solid ${colors.primary}`,
               }}
             >
-              اسکرول کنید (هر بار = ۱ ثانیه)
-            </Typography>
-            <motion.div
-              animate={{ y: [0, 5, 0] }}
-              transition={{ duration: 1.5, repeat: Infinity, delay: 0.3 }}
-            >
-              <svg
-                width="24"
-                height="24"
-                fill="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path d="M7 14l5-5 5 5z" />
-              </svg>
-            </motion.div>
-          </Box>
-        </motion.div>
+              <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                ✨ اکنون می‌توانید به پایین اسکرول کنید ✨
+              </Typography>
+            </Box>
+          </motion.div>
+        )}
       </Container>
 
-      {/* نوار پیشرفت */}
-      <Box
-        sx={{
-          position: "fixed",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: "4px",
-          backgroundColor:
-            mode === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)",
-          zIndex: 10,
-        }}
-      >
-        <Box
-          sx={{
-            height: "100%",
-            backgroundColor: colors.primary,
-            width: `${(currentTime / duration) * 100}%`,
-            transition: "width 0.3s ease",
-          }}
-        />
-      </Box>
-
-      {/* نشانگر کامپوننت فعلی */}
-      <Box
-        sx={{
-          position: "fixed",
-          top: "50%",
-          right: "2rem",
-          transform: "translateY(-50%)",
-          display: "flex",
-          flexDirection: "column",
-          gap: "1rem",
-          zIndex: 10,
-        }}
-      >
-        {components.map((_, index) => (
+      {/* ===== المان‌های ثابت (فقط وقتی hero در view است) ===== */}
+      {isHeroVisible && (
+        <>
+          {/* نشانگر کامپوننت‌ها (دایره‌های سمت راست) */}
           <Box
-            key={index}
-            onClick={() => {
-              const targetTime = (index / components.length) * duration;
-              setCurrentTime(targetTime);
-              setCurrentComponent(index);
-            }}
             sx={{
-              width: "12px",
-              height: "12px",
-              borderRadius: "50%",
-              cursor: "pointer",
-              backgroundColor:
-                index <= currentComponent
-                  ? colors.primary
-                  : mode === "dark"
-                  ? "rgba(255,255,255,0.2)"
-                  : "rgba(0,0,0,0.2)",
-              transition: "all 0.3s ease",
-              transform: index === currentComponent ? "scale(1.5)" : "scale(1)",
-              "&:hover": {
-                backgroundColor: colors.primary,
-                transform: "scale(1.3)",
-              },
+              position: "fixed",
+              top: "50%",
+              right: "2rem",
+              transform: "translateY(-50%)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "1rem",
+              zIndex: 10,
             }}
-          />
-        ))}
-      </Box>
-
-      {/* دکمه ریست */}
-      <Box
-        sx={{
-          position: "fixed",
-          bottom: "2rem",
-          left: "2rem",
-          zIndex: 10,
-        }}
-      >
-        <Button
-          variant="outlined"
-          color={mode === "dark" ? "golden" : "primary"}
-          size="small"
-          onClick={() => {
-            setCurrentTime(0);
-            setCurrentComponent(0);
-            if (videoRef.current) {
-              videoRef.current.currentTime = 0;
-            }
-          }}
-          sx={{
-            backdropFilter: "blur(10px)",
-            backgroundColor:
-              mode === "dark" ? "rgba(0,0,0,0.5)" : "rgba(255,255,255,0.5)",
-            borderColor: colors.primary,
-            color: colors.primary,
-            "&:hover": {
-              borderColor: colors.primary,
-              backgroundColor: `${colors.primary}15`,
-            },
-          }}
-        >
-          شروع مجدد
-        </Button>
-      </Box>
-
-      {/* نشانگر تم فعلی */}
-      <Box
-        sx={{
-          position: "fixed",
-          top: "2rem",
-          left: "2rem",
-          zIndex: 10,
-        }}
-      >
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-            padding: "0.5rem 1rem",
-            borderRadius: "1rem",
-            backdropFilter: "blur(10px)",
-            backgroundColor:
-              mode === "dark" ? "rgba(255,215,0,0.1)" : "rgba(0,0,0,0.1)",
-            border: `1px solid ${colors.primary}33`,
-          }}
-        >
-          {mode === "dark" ? (
-            <>
+          >
+            {components.map((_, index) => (
               <Box
+                key={index}
+                onClick={() => {
+                  if (!sectionRef.current) return;
+                  const targetTime = (index / components.length) * duration;
+                  setCurrentTime(targetTime);
+                  setCurrentComponent(index);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
                 sx={{
-                  width: "8px",
-                  height: "8px",
+                  width: "12px",
+                  height: "12px",
                   borderRadius: "50%",
-                  backgroundColor: theme.palette.golden.main,
-                  animation: `${flameFlicker} 2s ease-in-out infinite`,
+                  cursor: "pointer",
+                  backgroundColor:
+                    index <= currentComponent
+                      ? colors.primary
+                      : mode === "dark"
+                      ? "rgba(255,255,255,0.2)"
+                      : "rgba(0,0,0,0.2)",
+                  transition: "all 0.3s ease",
+                  transform:
+                    index === currentComponent ? "scale(1.5)" : "scale(1)",
+                  "&:hover": {
+                    backgroundColor: colors.primary,
+                    transform: "scale(1.3)",
+                  },
                 }}
               />
-              <Typography
-                variant="caption"
-                sx={{ color: theme.palette.golden.light }}
-              >
-                تم تیره
-              </Typography>
-            </>
-          ) : (
-            <>
-              <Box
-                sx={{
-                  width: "8px",
-                  height: "8px",
-                  borderRadius: "50%",
-                  backgroundColor: theme.palette.primary.main,
-                }}
-              />
-              <Typography
-                variant="caption"
-                sx={{ color: theme.palette.primary.main }}
-              >
-                تم روشن
-              </Typography>
-            </>
-          )}
-        </Box>
-      </Box>
+            ))}
+          </Box>
+        </>
+      )}
     </Box>
   );
 };

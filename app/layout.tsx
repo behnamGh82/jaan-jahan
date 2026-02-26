@@ -8,7 +8,7 @@ import Header from "./components/Header";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "سایت شما",
+  title: "جان جهان",
   description: "توضیحات سایت",
 };
 
@@ -22,11 +22,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <ThemeRegistry>
           <Header />
-          <main className="pt-20">
-            {" "}
-            {/* فاصله برای هدر ثابت */}
-            {children}
-          </main>
+          <main> {children}</main>
         </ThemeRegistry>
       </body>
     </html>
