@@ -10,12 +10,16 @@ import Toolbar from "@mui/material/Toolbar";
 import ThemeToggle from "./ThemeToggle";
 import { Box, useTheme } from "@mui/material";
 import { useThemeMode } from "../ThemeRegistry";
+import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 export default function Header() {
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
   const [state, setState] = useState(false);
   const { mode } = useThemeMode();
+  const pathName = usePathname();
+  const router = useRouter();
   const theme = useTheme();
 
   const switchTheme = () => {
@@ -52,26 +56,42 @@ export default function Header() {
         transition={{ duration: 0.3, ease: "easeInOut" }}
         style={headerStyles}
       >
-        <Toolbar className="flex gap-8 items-center h-full">
-          {/* <ModeExample
-            mode="popLayout"
-            icon={<WaitIcon />}
-            title="خانه"
-            state={state}
-          />
-          <ModeExample
-            mode="popLayout"
-            icon={<WaitIcon />}
-            title="محصولات"
-            state={state}
-          />
-          <ModeExample
-            mode="wait"
-            icon={<WaitIcon />}
-            title="درباره ما"
-            state={state}
-          /> */}
-          <Box className="w-full flex justify-end">
+        <Toolbar className="flex gap-3 items-center h-full">
+          <Box
+            onClick={() => {
+              router.push("/");
+            }}
+          >
+            <ModeExample
+              className={
+                pathName === "/"
+                  ? "text-[#FFD700] cursor-pointer"
+                  : "cursor-pointer"
+              }
+              mode="popLayout"
+              icon={<WaitIcon />}
+              title="خانه"
+              state={state}
+            />
+          </Box>
+          <Box
+            onClick={() => {
+              router.push("/mythology");
+            }}
+          >
+            <ModeExample
+              className={
+                pathName.startsWith("/mythology")
+                  ? "text-[#FFD700] cursor-pointer"
+                  : "cursor-pointer"
+              }
+              mode="popLayout"
+              icon={<WaitIcon />}
+              title="اساطیر"
+              state={state}
+            />
+          </Box>
+          <Box className="flex justify-end mr-auto">
             <ThemeToggle />
           </Box>
         </Toolbar>
@@ -85,20 +105,22 @@ function ModeExample({
   icon,
   title,
   state,
+  className,
 }: {
   mode: "sync" | "wait" | "popLayout";
   icon: React.ReactNode;
   title: string;
   state: boolean;
+  className: string;
 }) {
   const defaultEase = [0.26, 0.02, 0.23, 0.94];
   const motionProps = {
-    style: {
-      ...baseCircleStyle,
-      backgroundColor: state ? "#f5f5f5" : "transparent",
-      color: state ? "#0f1115" : "#f5f5f5",
-      border: state ? "2px solid #1d2628" : "2px solid #f5f5f5",
-    },
+    // style: {
+    //   ...baseCircleStyle,
+    //   backgroundColor: state ? "#f5f5f5" : "transparent",
+    //   color: state ? "#0f1115" : "#f5f5f5",
+    //   border: state ? "2px solid #1d2628" : "2px solid #f5f5f5",
+    // },
     initial: { opacity: 0, scale: 0.6 },
     animate: {
       opacity: 1,
@@ -115,8 +137,8 @@ function ModeExample({
 
   return (
     <AnimatePresence mode={mode}>
-      <motion.div key={String(state)} {...motionProps}>
-        {icon}
+      <motion.div className={className} key={String(state)} {...motionProps}>
+        {title}
       </motion.div>
     </AnimatePresence>
   );

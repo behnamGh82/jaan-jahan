@@ -4,7 +4,7 @@ import PoetryShowcase from "./components/PoetryShowcase";
 
 export default function Home() {
   return (
-    <main>
+    <>
       <HeroSection />
       <PoetryShowcase />
       <Box
@@ -29,6 +29,6 @@ export default function Home() {
           </Typography>
         </Container>
       </Box>
-    </main>
+    </>
   );
 }

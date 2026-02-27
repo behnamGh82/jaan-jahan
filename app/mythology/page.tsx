@@ -20,21 +20,19 @@ const mythology = [
 ];
 export default function page() {
   return (
-    <Box className="mt-20 p-10">
-      <Grid container spacing={2}>
-        {mythology.map((myth) => (
-          <Grid key={myth.id} size={{ xs: 6, md: 2 }}>
-            <Link
-              href={`/mythology/${myth.id}?name=${myth.name}&image=${myth.image}`}
-            >
-              <Card className="flex flex-col justify-center items-center gap-2">
-                <Box component="img" src={myth.image} className="w-full" />
-                <Typography className="p-2">{myth.name}</Typography>
-              </Card>
-            </Link>
-          </Grid>
-        ))}
-      </Grid>
-    </Box>
+    <Grid container spacing={2}>
+      {mythology.map((myth) => (
+        <Grid key={myth.id} size={{ xs: 6, md: 2 }}>
+          <Link
+            href={`/mythology/${myth.id}?name=${myth.name}&image=${myth.image}`}
+          >
+            <Card className="flex flex-col justify-center items-center gap-2">
+              <Box component="img" src={myth.image} className="w-full" />
+              <Typography className="p-2">{myth.name}</Typography>
+            </Card>
+          </Link>
+        </Grid>
+      ))}
+    </Grid>
   );
 }

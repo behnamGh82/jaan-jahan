@@ -22,7 +22,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <ThemeRegistry>
           <Header />
-          <main> {children}</main>
+          <main className="relative h-screen"> {children}</main>
         </ThemeRegistry>
       </body>
     </html>

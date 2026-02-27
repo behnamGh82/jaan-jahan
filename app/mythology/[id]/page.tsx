@@ -10,7 +10,7 @@ export default async function page({ params, searchParams }: Props) {
   const { name } = await searchParams;
   const datail = getMythDetail(Number(id));
   return (
-    <Box className="mt-20 p-10">
+    <Box>
       <Grid container spacing={2} justifyContent="center" alignItems="center">
         <Grid size={{ xs: 12, md: 6 }}>
           <Card className="flex flex-col justify-center items-center gap-2">
